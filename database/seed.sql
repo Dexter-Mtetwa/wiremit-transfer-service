@@ -3,7 +3,8 @@ INSERT INTO customers (first_name, last_name, email)
 VALUES
     ('James', 'Moyo', 'james.moyo@example.com'),
     ('Sarah', 'Dube', 'sarah.dube@example.com'),
-    ('Michael', 'Ncube', 'michael.ncube@example.com');
+    ('Michael', 'Ncube', 'michael.ncube@example.com'),
+    ('Emily', 'Ndlovu', 'emily.ndlovu@example.com');
 
 -- Recipients
 INSERT INTO recipients (
