@@ -1,0 +1,66 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: wiremit
+          POSTGRES_USER: wiremit_user
+          POSTGRES_PASSWORD: test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U wiremit_user -d wiremit"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_NAME: wiremit
+      DB_USER: wiremit_user
+      DB_PASSWORD: test_password
+      PYTHONPATH: backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: pip install -r backend/requirements.txt
+
+      - name: Initialize database
+        run: |
+          PGPASSWORD=test_password psql \
+            -h localhost \
+            -U wiremit_user \
+            -d wiremit \
+            -f database/schema.sql
+
+          PGPASSWORD=test_password psql \
+            -h localhost \
+            -U wiremit_user \
+            -d wiremit \
+            -f database/seed.sql
+
+        env:
+          PGPASSWORD: test_password
+
+      - name: Run tests
+        run: pytest backend/tests -v
