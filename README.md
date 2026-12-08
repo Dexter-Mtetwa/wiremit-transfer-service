@@ -32,7 +32,7 @@ A REST API for managing customer transfers to saved recipients. Built with Pytho
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/Dexter-Mtetwa/wiremit-transfer-service.git
 cd wiremit-transfer-service
 ```
 
