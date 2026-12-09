@@ -4,13 +4,13 @@ A REST API for managing customer transfers to saved recipients. Built with Pytho
 
 ## Features
 
-- Create transfers with automatic fee calculation
-- Validate customers, recipients, and transfer amounts
-- Retrieve individual transfers
-- Cancel pending transfers
-- List customer transfers with optional status filtering
-- PostgreSQL persistence and database constraints
-- Automated tests with pytest
+- Create transfers with automatic fee calculation.
+- Validate customers, recipients, and transfer amounts.
+- Retrieve individual transfers.
+- Cancel pending transfers.
+- List customer transfers with optional status filtering.
+- PostgreSQL persistence and database constraints.
+- Automated tests with pytest.
 
 ## Technology Stack
 
@@ -22,12 +22,24 @@ A REST API for managing customer transfers to saved recipients. Built with Pytho
 - Docker and Docker Compose
 - Pytest and HTTPX
 
+## Engineering Focus
+
+I chose to focus primarily on backend engineering because it aligns with my strengths and interests in Python, API development, and database design.
+
+I prioritised building a well-validated API, enforcing data integrity at the database level, implementing the transfer business rules, and writing automated tests.
+
+I chose FastAPI, PostgreSQL, and Psycopg to demonstrate my understanding of API development and relational database operations, including writing SQL directly rather than relying on an ORM.
+
+With more time, I would strengthen the service with authentication, more comprehensive integration tests, and a frontend for creating and viewing transfers.
+
 ## Getting Started
 
 ### Prerequisites
 
-- Docker
-- Docker Compose
+- Docker Desktop (Windows) or Docker Engine (Linux).
+- Docker Compose.
+
+Python and PostgreSQL do not need to be installed separately when running the application through Docker Compose.
 
 ### 1. Clone the repository
 
@@ -38,15 +50,31 @@ cd wiremit-transfer-service
 
 ### 2. Configure environment variables
 
-Copy the example environment file:
+Create a local environment file from the example:
+
+**Linux:**
 
 ```bash
 cp .env.example .env
 ```
 
-Set a local database password in `.env`.
+**Windows PowerShell:**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Open `.env` and set a local database password:
+
+```dotenv
+DB_PASSWORD=change_me
+```
+
+Replace `change_me` with a password of your choice.
 
 ### 3. Start the application
+
+Run:
 
 ```bash
 docker compose up --build -d
@@ -56,9 +84,9 @@ Docker Compose starts PostgreSQL and the FastAPI application. On the database's 
 
 ### 4. Verify the application
 
-```bash
-curl http://localhost:8000/health
-```
+Open the following URL in your browser:
+
+http://localhost:8000/health
 
 Expected response:
 
@@ -106,6 +134,8 @@ The API validates the customer, recipient ownership, and transfer amount before 
 
 Successful requests return HTTP `201 Created`.
 
+Invalid requests return HTTP `400 Bad Request` with a descriptive error message.
+
 ## Transfer Fee Calculation
 
 The service charges 3% of the transfer amount, subject to a minimum fee of $2.
@@ -138,30 +168,74 @@ Transfer statuses are restricted to:
 
 Sample records are provided in `database/seed.sql`.
 
-Reporting queries are provided in `database/queries.sql`.
+Reporting queries are provided in `database/queries.sql`:
+
+1. Pending transfers older than one hour, including customer and recipient names.
+2. Total transfer amounts and fees per customer for the current month.
+3. Customers who have never sent a transfer.
 
 ## Running Tests
 
-Create and activate a Python virtual environment:
+The automated tests can be run locally with Python and a PostgreSQL database.
+
+### 1. Start the database
 
 ```bash
-python -m venv .venv
+docker compose up -d db
+```
+
+### 2. Configure the local database connection
+
+For local testing, update these values in `.env`:
+
+```dotenv
+DB_HOST=localhost
+DB_PORT=5435
+```
+
+The remaining database credentials should match the values already configured in `.env`.
+
+### 3. Create and activate a virtual environment
+
+**Linux:**
+
+```bash
+python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-Install dependencies:
+**Windows PowerShell:**
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+### 4. Install dependencies
 
 ```bash
 pip install -r backend/requirements.txt
 ```
 
-Ensure PostgreSQL is running and the `.env` file points to that database.
+### 5. Run the tests
 
-Run the tests:
+```bash
+$env:PYTHONPATH="backend"; pytest backend/tests -v
+```
+
+For Linux:
 
 ```bash
 PYTHONPATH=backend pytest backend/tests -v
 ```
+
+## Continuous Integration
+
+GitHub Actions automatically runs the automated test suite on pushes to the `main` branch and pull requests targeting `main`.
+
+The workflow starts a PostgreSQL service, initializes the database schema and sample data, installs dependencies, and runs the tests.
+
+Workflow configuration: `.github/workflows/tests.yml`.
 
 ## Stopping the Application
 
